@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a new tool or ManageBac area to support
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like the assistant to be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where is it in ManageBac?
+      description: The page or menu path, e.g. "Class → Units → Weekly view". No personal data please.

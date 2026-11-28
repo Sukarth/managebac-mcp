@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-28
+
+### Added
+- MCP server (stdio) with 28 read-only tools covering classes, tasks and deadlines, calendar, notifications, files, units, discussions, groups, grades, CAS, Extended Essay / TOK, timetable, profile, global search and a generic page reader.
+- Calendar and notifications read from ManageBac's JSON feeds; task due times come from the calendar feed.
+- `read_file` extracts text from PDF, Word, PowerPoint, Excel, HTML and text files; `download_file` saves files locally.
+- Credentials from environment variables or the OS keychain; `managebac-mcp login`, `logout` and `status` commands.
+- `managebac_setup` tool with a one-time local sign-in page (uses MCP URL elicitation when the client supports it).
+- Automatic re-login on session expiry and a 10-minute pause after a rejected password.
+
+[Unreleased]: https://github.com/Sukarth/managebac-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Sukarth/managebac-mcp/releases/tag/v0.1.0
