@@ -13,7 +13,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from . import __version__
-from .errors import AccessDeniedError, AuthenticationError, NotFoundError, UpstreamError
+from .errors import AccessDeniedError, AuthenticationError, CredentialsRejected, NotFoundError, UpstreamError
 
 log = logging.getLogger(__name__)
 
@@ -127,7 +127,7 @@ class ManageBacClient:
             headers={"Referer": urljoin(self.base_url, "/login"), "Origin": self.base_url},
         )
         if _is_login_url(resp.url) or 'name="password"' in resp.text:
-            raise AuthenticationError("ManageBac rejected the email or password.")
+            raise CredentialsRejected("ManageBac rejected the email or password.")
         path = urlparse(str(resp.url)).path
         self.role = path.strip("/").split("/")[0] or None
         self._authenticated = True

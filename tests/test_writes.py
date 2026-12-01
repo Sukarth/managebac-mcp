@@ -71,6 +71,40 @@ def test_to_html():
     )
 
 
+def test_ids_must_be_numeric():
+    from managebac_mcp.writes import _id
+
+    assert _id(" 123 ", "x") == "123"
+    for bad in ("../x", "1?a=b", "", "12a", "1/2"):
+        with pytest.raises(ValueError, match="numeric"):
+            _id(bad, "x")
+
+
+@respx.mock
+async def test_write_rejects_path_tricks_before_any_request():
+    mock_login()
+    async with Client(make_server()) as client:
+        res = await client.call_tool("delete_cas_experience", {"experience_id": "1/../2"})
+    assert res.is_error and "numeric" in text_of(res)
+
+
+@respx.mock
+async def test_failed_lookup_after_save_still_reports_success():
+    from managebac_mcp.writes import Plan, Writer
+
+    mock_login()
+    respx.post(f"{BASE}/student/events").mock(
+        return_value=httpx.Response(200, headers={"x-xhr-redirect": f"{BASE}/student/events/5"}, text="")
+    )
+    svc = ManageBac(ManageBacClient(Credentials(BASE, "a@b.c", "pw")))
+
+    async def boom(_):
+        raise RuntimeError("lookup failed")
+
+    out = await Writer(svc).execute(Plan(action="x", details={}, path="/student/events", after=boom))
+    assert out["done"] is True and "saved" in out["note"]
+
+
 def test_local_file_limits(tmp_path):
     from managebac_mcp.writes import _local_file
 

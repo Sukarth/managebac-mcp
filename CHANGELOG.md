@@ -11,8 +11,18 @@ All notable changes to this project are documented here. The format follows [Kee
 - Two-step confirmation for every write: a preview with a one-time code bound to the exact arguments, plus an approval prompt on clients that support MCP form elicitation.
 - Write requests are sent once, never retried or redirected automatically, and report ManageBac's validation errors.
 
+### Changed
+- `download_file` only writes inside Downloads, Documents, Desktop or `MANAGEBAC_DOWNLOAD_DIR`.
+- Write tools accept numeric ids only, and upload previews show the full local path of each file.
+
 ### Fixed
 - `get_cas_experience` now reads the experience's own status badge instead of guessing from page text.
+- An expired session no longer starts the 10-minute pause; only a rejected password does.
+- A saved change is no longer reported as failed if looking up its new id fails afterwards.
+- The release workflow checks that the tag matches the package version and runs lint before publishing.
+
+### Security
+- `SECURITY.md` documents how write tools are approved and what to check in previews.
 
 ## [0.1.0] - 2026-11-28
 

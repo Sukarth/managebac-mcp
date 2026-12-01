@@ -88,8 +88,12 @@ def long_date(d: date) -> str:
     return f"{d:%B} {d.day}, {d.year}"
 
 
-def _path(url: str) -> str:
-    return re.sub(r"^https?://[^/]+", "", url).split("?")[0]
+def _id(value: Any, name: str) -> str:
+    """Ids are placed in URL paths, so accept digits only."""
+    text = str(value).strip()
+    if not re.fullmatch(r"\d{1,20}", text):
+        raise ValueError(f"{name} must be a numeric id")
+    return text
 
 
 def _ids(soup: BeautifulSoup, pattern: str) -> set[str]:
@@ -122,7 +126,11 @@ class Writer:
         self.svc.cache = type(self.svc.cache)()
         out = {"done": True, "action": plan.action}
         if plan.after is not None:
-            out.update(await plan.after(result))
+            # The change is already saved; a failed lookup of the new id must not look like a failed write.
+            try:
+                out.update(await plan.after(result))
+            except Exception:  # noqa: BLE001
+                out["note"] = "The change was saved, but its new id could not be looked up. Check before retrying."
         return out
 
     async def _form(self, page: str, action: str):
@@ -147,9 +155,7 @@ class Writer:
     async def plan_notification(self, notification_id: str, action: str) -> Plan:
         if action not in NOTIFICATION_ACTIONS:
             raise ValueError(f"action must be one of {', '.join(NOTIFICATION_ACTIONS)}")
-        nid = str(notification_id)
-        if not nid.isdigit():
-            raise ValueError("notification_id must be numeric")
+        nid = _id(notification_id, "notification_id")
         note = await self.svc.get_notification(nid)
 
         label = {"read": "Mark as read", "unread": "Mark as unread", "star": "Star", "unstar": "Unstar"}[action]
@@ -278,7 +284,7 @@ class Writer:
         )
 
     async def plan_update_event(self, event_id: str, **changes: Any) -> Plan:
-        eid = str(event_id)
+        eid = _id(event_id, "event_id")
         soup, form = await self._form(f"/student/events/{eid}/edit", f"/student/events/{eid}")
         fields, shown = self._event_fields(_strip_meta(forms.form_defaults(form)), form, **changes)
         if not shown:
@@ -294,7 +300,7 @@ class Writer:
         )
 
     async def plan_delete_event(self, event_id: str) -> Plan:
-        eid = str(event_id)
+        eid = _id(event_id, "event_id")
         soup, _ = await self.client.get_page(f"/student/events/{eid}")
         link = soup.select_one(f"a[data-method='delete'][href$='/student/events/{eid}']")
         if link is None:
@@ -389,7 +395,7 @@ class Writer:
         )
 
     async def plan_update_cas(self, experience_id: str, **args: Any) -> Plan:
-        xid = str(experience_id)
+        xid = _id(experience_id, "experience_id")
         soup, form = await self._form(f"/student/ib/activity/cas/{xid}/edit", f"/student/ib/activity/cas/{xid}")
         fields, shown = self._cas_fields(_strip_meta(forms.form_defaults(form)), form, args)
         if not shown:
@@ -406,7 +412,7 @@ class Writer:
         )
 
     async def plan_delete_cas(self, experience_id: str) -> Plan:
-        xid = str(experience_id)
+        xid = _id(experience_id, "experience_id")
         exp = await self.svc.cas_experience(xid)
         soup, _ = await self.client.get_page(f"/student/ib/activity/cas/{xid}")
         if soup.select_one("a[data-method='delete'][data-keyword]") is None:
@@ -436,7 +442,7 @@ class Writer:
         learning_outcomes: list[str] | None = None,
         photos: list[dict[str, Any]] | None = None,
     ) -> Plan:
-        xid = str(experience_id)
+        xid = _id(experience_id, "experience_id")
         if kind not in REFLECTION_KINDS:
             raise ValueError(f"kind must be one of {', '.join(REFLECTION_KINDS)}")
         soup, form = await self._form(
@@ -460,7 +466,7 @@ class Writer:
                 raise ValueError("file_path is required for file evidence")
             name, data, ctype = _local_file(file_path)
             files = [("evidence[asset_attributes][file]", (name, data, ctype))]
-            shown["file"] = {"name": name, "bytes": len(data)}
+            shown["file"] = {"name": name, "path": str(Path(file_path).expanduser().resolve()), "bytes": len(data)}
         else:
             if not photos:
                 raise ValueError("photos (a list of {path, caption}) is required for photo evidence")
@@ -475,7 +481,14 @@ class Writer:
                 files.append((f"evidence[photos_attributes][{i}][file]", (name, data, ctype)))
                 caption = (photo.get("caption") or "").strip()
                 fields.append((f"evidence[photos_attributes][{i}][caption]", caption))
-                listed.append({"name": name, "bytes": len(data), "caption": caption or None})
+                listed.append(
+                    {
+                        "name": name,
+                        "path": str(Path(photo["path"]).expanduser().resolve()),
+                        "bytes": len(data),
+                        "caption": caption or None,
+                    }
+                )
             shown["photos"] = listed
         if learning_outcomes:
             options = forms.checkbox_options(form, "evidence[learning_outcome_ids][]")
@@ -510,7 +523,7 @@ class Writer:
         text: str | None = None,
         learning_outcomes: list[str] | None = None,
     ) -> Plan:
-        xid, rid = str(experience_id), str(reflection_id)
+        xid, rid = _id(experience_id, "experience_id"), _id(reflection_id, "reflection_id")
         base = f"/student/ib/activity/cas/{xid}/reflections/{rid}"
         soup, form = await self._form(f"{base}/edit", base)
         fields = _strip_meta(forms.form_defaults(form))
@@ -538,7 +551,7 @@ class Writer:
         )
 
     async def plan_delete_reflection(self, experience_id: str, reflection_id: str) -> Plan:
-        xid, rid = str(experience_id), str(reflection_id)
+        xid, rid = _id(experience_id, "experience_id"), _id(reflection_id, "reflection_id")
         base = f"/student/ib/activity/cas/{xid}/reflections/{rid}"
         soup, _ = await self.client.get_page(f"/student/ib/activity/cas/{xid}/reflections")
         if soup.select_one(f"a[data-method='delete'][href$='{base}']") is None:
@@ -555,7 +568,7 @@ class Writer:
     # -- CAS comments ------------------------------------------------------------
 
     async def plan_add_cas_comment(self, experience_id: str, text: str) -> Plan:
-        xid = str(experience_id)
+        xid = _id(experience_id, "experience_id")
         if not text.strip():
             raise ValueError("text must not be empty")
         soup, form = await self._form(f"/student/ib/activity/cas/{xid}", f"/student/ib/activity/cas/{xid}/notes")
@@ -577,7 +590,7 @@ class Writer:
         )
 
     async def plan_delete_cas_comment(self, experience_id: str, comment_id: str) -> Plan:
-        xid, cid = str(experience_id), str(comment_id)
+        xid, cid = _id(experience_id, "experience_id"), _id(comment_id, "comment_id")
         path = f"/student/ib/activity/cas/{xid}/notes/{cid}"
         soup, _ = await self.client.get_page(f"/student/ib/activity/cas/{xid}")
         if soup.select_one(f"a[data-method='delete'][href$='{path}']") is None:

@@ -8,6 +8,17 @@
 - The password is never returned by any tool, written to logs, or sent through the MCP connection.
 - Session cookies live in memory only.
 
+## Write tools
+
+Write tools are off unless you start the server with `--allow-writes` (or `MANAGEBAC_ALLOW_WRITES=1`). When enabled:
+
+- Every change is previewed first and only sent after a second call with a one-time confirmation code bound to the exact arguments. Requests are sent once and never retried.
+- The confirmation code is returned to the AI, so it is **not** proof that you approved. Real approval comes from your client: either MCP form elicitation (the client asks you yes/no before the change is sent) or the client's own per-tool permission prompt. Keep tool approval on for write tools, and don't auto-approve them.
+- Text in messages, class files or web pages the assistant reads can contain instructions aimed at the AI (prompt injection). Read each preview before approving.
+- Upload tools read local files you point them at (`add_cas_reflection` with `file_path` or `photos`) and the preview shows the full resolved path. Check it before approving.
+- `download_file` only writes inside Downloads, Documents, Desktop or `MANAGEBAC_DOWNLOAD_DIR`.
+- Submitting work to a task dropbox is not implemented.
+
 ## What the AI client sees
 
 Tool results contain your ManageBac data (tasks, files, grades, messages). That data goes to whichever AI client and model provider you use. Choose a client you trust with school data.

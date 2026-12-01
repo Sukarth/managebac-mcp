@@ -158,8 +158,6 @@ def interpret(resp: httpx.Response) -> WriteResult:
                 False, redirect, ["The ManageBac session expired before the change was sent."], resp.status_code
             )
         return WriteResult(True, redirect, [], resp.status_code)
-    if resp.status_code < 300 and resp.request.method == "PUT" and not resp.text.strip():
-        return WriteResult(True, None, [], resp.status_code)
     errors = _error_messages(resp.text)
     if resp.status_code >= 400 and not errors:
         errors = [f"ManageBac returned HTTP {resp.status_code}"]

@@ -438,6 +438,15 @@ class ManageBac:
         target_dir = Path(directory).expanduser() if directory else self.download_dir
         if target_dir is None:
             target_dir = Path.home() / "Downloads" / "ManageBac"
+        # File names and contents come from the school; never let them land outside the user's own folders.
+        resolved = target_dir.resolve()
+        allowed = [(Path.home() / name).resolve() for name in ("Downloads", "Documents", "Desktop")]
+        if self.download_dir is not None:
+            allowed.append(self.download_dir.resolve())
+        if not any(resolved == root or root in resolved.parents for root in allowed):
+            raise ValueError(
+                "directory must be inside your Downloads, Documents or Desktop folder, or MANAGEBAC_DOWNLOAD_DIR"
+            )
         url, name = await self._resolve_file(class_id, file_id, folder_id)
         data, _ = await self._download(url, 200_000_000)
         target_dir.mkdir(parents=True, exist_ok=True)

@@ -19,7 +19,7 @@ from pydantic import Field
 from . import __version__
 from .client import Credentials, ManageBacClient
 from .credentials import resolve_credentials
-from .errors import AuthenticationError, ConfigurationError, ManageBacError
+from .errors import AuthenticationError, ConfigurationError, CredentialsRejected, ManageBacError
 from .service import ManageBac
 from .setup_page import SetupSession
 
@@ -29,8 +29,9 @@ for _noisy in ("httpx", "httpcore"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 INSTRUCTIONS = """\
-Read-only access to the user's ManageBac account (classes, tasks and deadlines, calendar, notifications,
-files, units, discussions, grades, CAS, Extended Essay / TOK, timetable, profile).
+Access to the user's ManageBac account (classes, tasks and deadlines, calendar, notifications,
+files, units, discussions, grades, CAS, Extended Essay / TOK, timetable, profile). Read-only unless the
+user enabled the write tools.
 
 Tips:
 - Start with `list_classes` or `list_tasks`; most tools take a class_id from there.
@@ -105,7 +106,8 @@ async def run(op):
     try:
         svc = await state.service()
         return await op(svc)
-    except AuthenticationError as exc:
+    except CredentialsRejected as exc:
+        # Only a refused password starts the cooldown; an expired session just needs a retry.
         state.record_auth_failure(str(exc))
         raise ToolError(str(exc)) from exc
     except (ConfigurationError, ManageBacError, ValueError) as exc:

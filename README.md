@@ -30,20 +30,6 @@
 
 ---
 
-## What you can ask
-
-> *"What's due this week, and which of it haven't I submitted?"*
->
-> *"Summarise the IA checklist my chemistry teacher uploaded."*
->
-> *"Which tasks are overdue? Draft a plan to catch up before Friday."*
->
-> *"How many CAS hours do I have per strand, and which experiences still need reflections?"*
->
-> *"Any new notifications from my teachers?"*
-
-The assistant calls ManageBac on your behalf, reads what it needs, and answers in plain language.
-
 ## Install
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (one command to install) and a ManageBac account that signs in with email and password.
@@ -97,6 +83,20 @@ More clients and options: [docs/configuration.md](docs/configuration.md).
 
 > [!TIP]
 > Skipped step 1? Just ask the assistant to connect ManageBac. It opens a private sign-in page on your computer, so you never type your password into the chat.
+
+## What you can ask
+
+> *"What's due this week, and which of it haven't I submitted?"*
+>
+> *"Summarise the IA checklist my chemistry teacher uploaded."*
+>
+> *"Which tasks are overdue? Draft a plan to catch up before Friday."*
+>
+> *"How many CAS hours do I have per strand, and which experiences still need reflections?"*
+>
+> *"Any new notifications from my teachers?"*
+
+The assistant calls ManageBac on your behalf, reads what it needs, and answers in plain language.
 
 ## What it can do
 

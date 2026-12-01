@@ -48,7 +48,7 @@ Ids (class, task, file, folder…) come from earlier results, so the assistant u
 |---|---|---|
 | `list_files` | `class_id`, `folder_id`, `page` | Folders and files with size, date and uploader |
 | `read_file` | `class_id`, `file_id`, `folder_id`, `offset`, `max_chars` | The file's text. PDF, DOCX, PPTX, XLSX, HTML and plain-text/code files. Long files are paged with `offset` / `next_offset` |
-| `download_file` | `class_id`, `file_id`, `folder_id`, `directory` | Saves the file locally (default `~/Downloads/ManageBac` or `MANAGEBAC_DOWNLOAD_DIR`) and returns the path |
+| `download_file` | `class_id`, `file_id`, `folder_id`, `directory` | Saves the file locally (default `~/Downloads/ManageBac` or `MANAGEBAC_DOWNLOAD_DIR`) and returns the path. A custom `directory` must be inside Downloads, Documents, Desktop or `MANAGEBAC_DOWNLOAD_DIR` |
 
 ## IB programme
 
@@ -75,7 +75,7 @@ Every write works in two steps:
 1. Call the tool without `confirmation_code`. Nothing is changed. You get a preview of exactly what will happen and a one-time `confirmation_code` (valid for 10 minutes).
 2. After the user approves, call the same tool again with **identical arguments** plus the code. The change is sent once and never retried automatically.
 
-If the client supports MCP form elicitation, the user is also asked to approve the change directly in the client before it is sent. Write tools carry `destructive_hint` / `idempotent_hint` annotations so clients can ask for permission as well.
+The code is returned to the assistant, so it is not proof that you approved: keep your client's per-tool approval on for write tools. If the client supports MCP form elicitation, you are also asked to approve the change directly in the client before it is sent. Upload previews show the full local path of every file that will be read. Write tools carry `destructive_hint` / `idempotent_hint` annotations so clients can ask for permission as well.
 
 | Tool | Arguments | What it does | Who can see it |
 |---|---|---|---|

@@ -128,7 +128,10 @@ class SetupSession:
                 if not self._authorized():
                     self._send(404, "<h1>Not found</h1>")
                     return
-                length = min(int(self.headers.get("Content-Length") or 0), 16_384)
+                try:
+                    length = max(0, min(int(self.headers.get("Content-Length") or 0), 16_384))
+                except ValueError:
+                    length = 0
                 form = {k: v[0] for k, v in parse_qs(self.rfile.read(length).decode("utf-8", "replace")).items()}
                 url, email, password = form.get("url", ""), form.get("email", "").strip(), form.get("password", "")
                 try:

@@ -15,6 +15,10 @@ class AuthenticationError(ManageBacError):
     """ManageBac rejected the login or the session could not be established."""
 
 
+class CredentialsRejected(AuthenticationError):
+    """ManageBac refused the email or password (as opposed to an expired session)."""
+
+
 class NotFoundError(ManageBacError):
     """The requested ManageBac resource does not exist or is not visible to this account."""
 

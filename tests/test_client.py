@@ -69,11 +69,27 @@ async def test_login_success_and_reauth():
 
 @respx.mock
 async def test_login_rejected():
+    from managebac_mcp.errors import CredentialsRejected
+
     respx.get(f"{BASE}/login").mock(return_value=httpx.Response(200, text=LOGIN_PAGE))
     respx.post(f"{BASE}/sessions").mock(return_value=httpx.Response(200, text=LOGIN_PAGE))
     async with ManageBacClient(Credentials(BASE, "a@b.c", "bad")) as client:
-        with pytest.raises(AuthenticationError):
+        with pytest.raises(CredentialsRejected):
             await client.login()
+
+
+@respx.mock
+async def test_expired_session_is_not_a_rejected_password():
+    from managebac_mcp.errors import CredentialsRejected
+
+    respx.get(f"{BASE}/login").mock(return_value=httpx.Response(200, text=LOGIN_PAGE))
+    respx.post(f"{BASE}/sessions").mock(return_value=httpx.Response(302, headers={"Location": f"{BASE}/student/home"}))
+    respx.get(f"{BASE}/student/home").mock(return_value=httpx.Response(200, text="<main>home</main>"))
+    respx.post(f"{BASE}/student/events").mock(return_value=httpx.Response(302, headers={"Location": f"{BASE}/login"}))
+    async with ManageBacClient(Credentials(BASE, "a@b.c", "pw")) as client:
+        with pytest.raises(AuthenticationError) as info:
+            await client.send_form("POST", "/student/events", [("a", "b")], token="t", referer="/student")
+    assert not isinstance(info.value, CredentialsRejected)
 
 
 @respx.mock
