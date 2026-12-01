@@ -89,7 +89,11 @@ def parse_cas_experience(soup: BeautifulSoup, experience_id: str) -> dict:
         body = html_to_text(r.select_one(".fr-view") or r)
         if body:
             reflections.append(body[:2000])
-    status = next((s for s in ("Approved", "Completed", "Needs Approval", "Rejected", "Pending") if s in text), None)
+    status = text_of(content.select_one(".status-info .label[class*='cas-'], .status-info .label")) or None
+    if not status:
+        status = next(
+            (s for s in ("Approved", "Completed", "Needs Approval", "Rejected", "Pending") if s in text), None
+        )
     return {
         "id": experience_id,
         "title": title or None,
