@@ -1,7 +1,7 @@
 [project]
 name = "managebac-mcp"
-version = "0.1.0"
-description = "MCP server that gives AI assistants read-only access to ManageBac: classes, tasks, calendar, files, grades, CAS and more."
+version = "0.2.0"
+description = "MCP server that gives AI assistants access to ManageBac (read-only by default): classes, tasks, calendar, files, grades, CAS and more."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

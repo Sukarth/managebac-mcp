@@ -23,7 +23,10 @@ npx @modelcontextprotocol/inspector uv run managebac-mcp   # interactive inspect
 ```
 src/managebac_mcp/
 ├── cli.py           # `managebac-mcp [serve|login|logout|status]`
-├── server.py        # MCP tool definitions (MCPServer, stdio)
+├── server.py        # read tool definitions (MCPServer, stdio)
+├── write_tools.py   # opt-in write tools and the preview/confirmation flow
+├── writes.py        # write operations: plan (read-only) → execute once
+├── forms.py         # Rails form defaults, field overrides, response interpretation
 ├── service.py       # high-level operations; picks JSON or HTML source, caching, file resolution
 ├── client.py        # async httpx session: login, lazy re-login on expiry, concurrency limit, size-capped downloads
 ├── credentials.py   # env vars → OS keychain (keyring)
@@ -68,9 +71,27 @@ After a rejected password, `server.State` refuses to retry for 10 minutes with t
 
 ### Safety constraints
 
-- Tools are read-only on ManageBac. Only `GET` is sent after login. `read_page` rejects paths containing `logout`, `delete`, `destroy`, `leave` or `join`.
+- Read tools only send `GET` after login. `read_page` rejects paths containing `logout`, `delete`, `destroy`, `leave` or `join`.
+- Write tools are registered only with `--allow-writes` / `MANAGEBAC_ALLOW_WRITES=1`. See [Writes](#writes).
 - Downloads are capped (50 MB for `read_file`, 200 MB for `download_file`) and only follow ManageBac/Faria hosts.
 - The `httpx` logger is silenced: signed URLs and one-time login tokens appear in request URLs.
+
+### Writes
+
+Each write is a `writes.Writer.plan_*` method that only reads: it loads the real form (new/edit page), starts from the browser's default field values, applies the requested changes, validates them against the form's options, and returns a `Plan`. `write_tools.flow` then:
+
+1. Without a code: returns the plan's summary and a one-time code bound to the tool name and exact arguments (10 minutes).
+2. With a valid code: plans again (fresh CSRF token), asks for approval through form elicitation when the client supports it, and calls `Writer.execute` once.
+
+`ManageBacClient.send_form` posts with the Rails `authenticity_token`, `_method` override and `X-CSRF-Token`, never follows redirects and never retries. ManageBac confirms success with a redirect (`302`, or `X-Xhr-Redirect` for XHR posts); anything else is reported as a rejection with the page's validation messages. New ids are found by comparing the list before and after.
+
+| Action | Endpoint |
+|---|---|
+| Personal events | `POST /student/events`, `PATCH`/`DELETE /student/events/{id}` |
+| CAS experiences | `POST /student/ib/activity/cas`, `PATCH`/`DELETE /student/ib/activity/cas/{id}` |
+| CAS reflections | `POST /student/ib/activity/cas/{id}/reflections` (`type` = `JournalEvidence`, `WebsiteEvidence`, `YoutubeEvidence`, `FileEvidence`), `PATCH`/`DELETE …/reflections/{rid}` |
+| CAS comments | `POST /student/ib/activity/cas/{id}/notes`, `DELETE …/notes/{cid}` |
+| Notifications | `PUT {hub}/api/frontend/v2/notifications/{id}/read\|unread\|star\|unstar`, `PUT …/notifications/mark_as_read {"ids":"all"}` |
 
 ## Tests
 

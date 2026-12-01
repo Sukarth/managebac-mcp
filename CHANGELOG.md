@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Added
+- Opt-in write tools, enabled with `--allow-writes` or `MANAGEBAC_ALLOW_WRITES=1`: notification read/star state, mark all as read, personal calendar events (create, update, delete), CAS experiences, reflections (journal, website, video, file) and comments.
+- Two-step confirmation for every write: a preview with a one-time code bound to the exact arguments, plus an approval prompt on clients that support MCP form elicitation.
+- Write requests are sent once, never retried or redirected automatically, and report ManageBac's validation errors.
+
+### Fixed
+- `get_cas_experience` now reads the experience's own status badge instead of guessing from page text.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -14,5 +24,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `managebac_setup` tool with a one-time local sign-in page (uses MCP URL elicitation when the client supports it).
 - Automatic re-login on session expiry and a 10-minute pause after a rejected password.
 
-[Unreleased]: https://github.com/Sukarth/managebac-mcp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Sukarth/managebac-mcp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Sukarth/managebac-mcp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Sukarth/managebac-mcp/releases/tag/v0.1.0

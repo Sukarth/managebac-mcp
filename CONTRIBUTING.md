@@ -25,7 +25,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for the architecture, data sources and pars
 
 ## Ground rules
 
-- Keep tools **read-only** on ManageBac unless the issue explicitly discusses adding write support.
+- Keep read tools **read-only**. New write tools belong in `write_tools.py`, must go through the preview/confirmation flow, and need an issue discussing them first.
 - Prefer JSON endpoints, then stable HTML hooks (`href` patterns, ids, `data-*` attributes).
 - Code comments explain *what the code does*, briefly.
 - Commit messages are one short line; user-facing changes go in `CHANGELOG.md`.

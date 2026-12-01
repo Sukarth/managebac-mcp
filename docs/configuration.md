@@ -54,6 +54,24 @@ The password then sits in plain text in the client's config file, so prefer the 
 | Variable | Default | Purpose |
 |---|---|---|
 | `MANAGEBAC_DOWNLOAD_DIR` | `~/Downloads/ManageBac` | Where `download_file` saves files |
+| `MANAGEBAC_ALLOW_WRITES` | off | `1` enables the [write tools](tools.md#write-tools-opt-in) |
+
+## Write tools
+
+The server is read-only unless you opt in. To let the assistant mark notifications, manage personal calendar events and work on CAS entries, start it with `--allow-writes`:
+
+```json
+{
+  "mcpServers": {
+    "managebac": {
+      "command": "uvx",
+      "args": ["managebac-mcp", "--allow-writes"]
+    }
+  }
+}
+```
+
+or set `"env": {"MANAGEBAC_ALLOW_WRITES": "1"}`. Even then, nothing changes until you approve the preview the assistant shows you. See [how confirmations work](tools.md#write-tools-opt-in).
 
 ## Client setup
 

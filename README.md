@@ -9,7 +9,7 @@
   <br>
   Deadlines, tasks, calendar, class files, grades, CAS, EE and TOK, straight inside Claude, Cursor, VS Code and any other MCP client.
   <br>
-  Read-only. Your password never reaches the AI.
+  Read-only by default. Your password never reaches the AI.
 </p>
 
 <p align="center">
@@ -110,12 +110,13 @@ More clients and options: [docs/configuration.md](docs/configuration.md).
 | **Notifications** | Unread and recent messages, full text on demand |
 | **IB** | CAS experiences, strands, hours and outcomes; Extended Essay and TOK status, prompts and documents |
 | **Everything else** | Global search, discussions, groups, timetable, profile, and a safe reader for any other ManageBac page |
+| **Optional writes** | Off by default. When enabled: mark notifications, manage personal calendar events, and create or edit CAS experiences, reflections and comments, always after you approve a preview |
 
-28 tools in total. See the [full tool reference](docs/tools.md).
+28 read tools, plus 13 opt-in write tools. See the [full tool reference](docs/tools.md).
 
 ## Privacy & safety
 
-- **Read-only.** The server never submits, edits, deletes, joins or marks anything on ManageBac.
+- **Read-only by default.** Out of the box the server never changes anything on ManageBac. Write tools only appear if you start it with `--allow-writes`, and even then every change is previewed first and only sent after you approve it. Task submissions are never automated.
 - **Your password stays on your computer.** It lives in your OS keychain (or environment variables if you prefer) and is only ever sent to your school's ManageBac site.
 - **No third parties.** Nothing is sent anywhere except ManageBac and Faria's own notification service. No analytics.
 - **You're in control.** Run `uvx managebac-mcp logout` to delete the saved login at any time.
