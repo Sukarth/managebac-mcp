@@ -170,6 +170,60 @@ class ManageBacClient:
             raise UpstreamError(f"ManageBac returned HTTP {resp.status_code} for {path}")
         return resp
 
+    async def send_form(
+        self,
+        method: str,
+        path: str,
+        data: list[tuple[str, str]],
+        *,
+        token: str | None,
+        referer: str,
+        files: list[tuple[str, tuple[str, bytes, str]]] | None = None,
+        xhr: bool = True,
+    ) -> httpx.Response:
+        """Submit a Rails form once. Never retried or redirected, so a change is sent at most one time."""
+        await self._ensure_login()
+        method = method.upper()
+        body = list(data)
+        if method not in ("GET", "POST"):
+            body = [("_method", method.lower()), *body]
+        if token:
+            body = [("authenticity_token", token), *body]
+        headers = {"Referer": urljoin(self.base_url, referer), "Origin": self.base_url}
+        if xhr:
+            headers["X-Requested-With"] = "XMLHttpRequest"
+            headers["Accept"] = "text/javascript, application/javascript, text/html, */*; q=0.01"
+        if token:
+            headers["X-CSRF-Token"] = token
+        grouped: dict[str, list[str]] = {}
+        for key, value in body:
+            grouped.setdefault(key, []).append(value)
+        async with self._semaphore:
+            try:
+                resp = await self._http.request(
+                    "POST", path, data=grouped, files=files or None, headers=headers, follow_redirects=False
+                )
+            except httpx.TimeoutException as exc:
+                raise UpstreamError(
+                    f"ManageBac timed out on {path}; the change may or may not have been saved. Check before retrying."
+                ) from exc
+            except httpx.HTTPError as exc:
+                raise UpstreamError(f"Network error talking to ManageBac: {exc}") from exc
+        location = resp.headers.get("location") or ""
+        if resp.status_code == 401 or (resp.status_code in (301, 302, 303) and _is_login_url(location)):
+            self._authenticated = False
+            raise AuthenticationError("ManageBac session expired; nothing was changed. Try again.")
+        if resp.status_code == 404:
+            raise NotFoundError(f"Not found: {path}")
+        if resp.status_code == 403:
+            raise AccessDeniedError(f"ManageBac did not allow this change: {path}")
+        return resp
+
+    async def get_page(self, path: str) -> tuple[BeautifulSoup, str]:
+        """Fetch a page and return (soup, final path) for building a form submission."""
+        resp = await self.request("GET", path, headers={"Accept": "text/html"})
+        return BeautifulSoup(resp.text, "html.parser"), urlparse(str(resp.url)).path
+
     async def get_html(self, path: str, params: dict[str, Any] | None = None) -> str:
         resp = await self.request("GET", path, params=params, headers={"Accept": "text/html"})
         return resp.text

@@ -1,4 +1,4 @@
-"""MCP server exposing read-only ManageBac tools."""
+"""MCP server exposing ManageBac tools (read-only unless writes are explicitly enabled)."""
 
 from __future__ import annotations
 
@@ -39,6 +39,9 @@ Tips:
 - If credentials are missing, call `managebac_setup`; it opens a local sign-in page so the password
   never passes through the conversation.
 - `read_page` returns the text of any ManageBac student page when no dedicated tool covers it.
+- Write tools (only present when the user enabled them) never change anything on the first call: they
+  return a preview and a confirmation_code. Show the preview to the user and only repeat the call with
+  the code after the user explicitly approves.
 """
 
 READ = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True)
@@ -90,7 +93,7 @@ state = State()
 mcp = MCPServer(
     name="managebac",
     title="ManageBac",
-    description="Read-only ManageBac access for AI assistants",
+    description="ManageBac access for AI assistants (read-only unless writes are enabled)",
     instructions=INSTRUCTIONS,
     website_url="https://github.com/Sukarth/managebac-mcp",
     version=__version__,
@@ -421,5 +424,25 @@ async def read_page(
     return await run(lambda s: s.read_page(path, max_chars=max_chars))
 
 
-def main_stdio() -> None:
+_writes_enabled = False
+
+
+def writes_requested() -> bool:
+    return os.environ.get("MANAGEBAC_ALLOW_WRITES", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def enable_writes() -> None:
+    """Register the opt-in write tools (each change still needs a preview and confirmation)."""
+    global _writes_enabled
+    if _writes_enabled:
+        return
+    from .write_tools import register_write_tools
+
+    register_write_tools(mcp, run)
+    _writes_enabled = True
+
+
+def main_stdio(allow_writes: bool = False) -> None:
+    if allow_writes or writes_requested():
+        enable_writes()
     mcp.run("stdio")

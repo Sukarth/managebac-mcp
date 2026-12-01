@@ -91,10 +91,10 @@ def _status(_: argparse.Namespace) -> int:
     return 0
 
 
-def _serve(_: argparse.Namespace) -> int:
+def _serve(args: argparse.Namespace) -> int:
     from .server import main_stdio
 
-    main_stdio()
+    main_stdio(allow_writes=getattr(args, "allow_writes", False))
     return 0
 
 
@@ -102,8 +102,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="managebac-mcp", description="MCP server for ManageBac")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging to stderr")
+    parser.add_argument(
+        "--allow-writes",
+        action="store_true",
+        help="enable tools that change data on ManageBac (each change still needs a preview and confirmation)",
+    )
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("serve", help="run the MCP server over stdio (default)")
+    p_serve = sub.add_parser("serve", help="run the MCP server over stdio (default)")
+    p_serve.add_argument("--allow-writes", action="store_true", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p_login = sub.add_parser("login", help="save ManageBac credentials to the system keychain")
     p_login.add_argument("--url", help="school ManageBac address, e.g. yourschool.managebac.com")
     p_login.add_argument("--email", help="ManageBac login email")
