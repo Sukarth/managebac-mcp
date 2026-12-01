@@ -64,6 +64,26 @@ def test_match_choices():
 def test_to_html():
     assert to_html("a <b>\n\nnext") == "<p>a &lt;b&gt;</p><p>next</p>"
     assert to_html("<p>kept</p>") == "<p>kept</p>"
+    linked = to_html("see https://example.com/a?b=1&c=2.")
+    assert linked == (
+        '<p>see <a href="https://example.com/a?b=1&amp;c=2" target="_blank" rel="noopener">'
+        "https://example.com/a?b=1&amp;c=2</a>.</p>"
+    )
+
+
+def test_local_file_limits(tmp_path):
+    from managebac_mcp.writes import _local_file
+
+    img = tmp_path / "a.png"
+    img.write_bytes(b"\x89PNG\r\n")
+    doc = tmp_path / "notes.txt"
+    doc.write_text("x")
+    assert _local_file(str(img), image=True)[2] == "image/png"
+    assert _local_file(str(doc))[0] == "notes.txt"
+    with pytest.raises(ValueError, match="JPEG, PNG and GIF"):
+        _local_file(str(doc), image=True)
+    with pytest.raises(ValueError, match="not found"):
+        _local_file(str(tmp_path / "missing.png"))
 
 
 def test_interpret_responses():

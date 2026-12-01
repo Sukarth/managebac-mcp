@@ -87,7 +87,7 @@ If the client supports MCP form elicitation, the user is also asked to approve t
 | `create_cas_experience` | `name`, `strands`, `start_date`, `end_date`, `description`, `creativity_hours` / `activity_hours` / `service_hours`, `cas_project`, `approaches`, `service_type`, `learning_outcomes`, `supervisor_*` | Creates a CAS experience | CAS coordinator / advisor |
 | `update_cas_experience` | `experience_id` and any of the fields above | Changes only the fields you pass; lists replace the current selection | CAS coordinator / advisor |
 | `delete_cas_experience` | `experience_id` | Deletes the experience with all its reflections and comments | CAS coordinator / advisor |
-| `add_cas_reflection` | `experience_id`, `kind` = `journal` · `website` · `video` · `file`, `text`, `url`, `file_path`, `learning_outcomes` | Adds a reflection or evidence entry (files up to 100 MB) | CAS coordinator / advisor |
+| `add_cas_reflection` | `experience_id`, `kind` = `journal` · `website` · `video` · `file` · `photos`, `text`, `url`, `file_path`, `photos` (list of `{path, caption}`), `learning_outcomes` | Adds a reflection or evidence entry: journal text (links become clickable), a website link, a YouTube/Vimeo/Dailymotion video, any file up to 100 MB, or up to 20 JPEG/PNG/GIF photos with captions | CAS coordinator / advisor |
 | `update_cas_reflection` | `experience_id`, `reflection_id`, `text`, `learning_outcomes` | Edits a reflection | CAS coordinator / advisor |
 | `delete_cas_reflection` | `experience_id`, `reflection_id` | Deletes a reflection | CAS coordinator / advisor |
 | `add_cas_comment` | `experience_id`, `text` | Posts a comment on an experience | CAS coordinator / advisor |

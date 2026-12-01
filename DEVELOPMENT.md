@@ -89,7 +89,7 @@ Each write is a `writes.Writer.plan_*` method that only reads: it loads the real
 |---|---|
 | Personal events | `POST /student/events`, `PATCH`/`DELETE /student/events/{id}` |
 | CAS experiences | `POST /student/ib/activity/cas`, `PATCH`/`DELETE /student/ib/activity/cas/{id}` |
-| CAS reflections | `POST /student/ib/activity/cas/{id}/reflections` (`type` = `JournalEvidence`, `WebsiteEvidence`, `YoutubeEvidence`, `FileEvidence`), `PATCH`/`DELETE …/reflections/{rid}` |
+| CAS reflections | `POST /student/ib/activity/cas/{id}/reflections` (`type` = `JournalEvidence`, `WebsiteEvidence`, `YoutubeEvidence`, `FileEvidence`, `AlbumEvidence` with `evidence[photos_attributes][i][file|caption]`), `PATCH`/`DELETE …/reflections/{rid}` |
 | CAS comments | `POST /student/ib/activity/cas/{id}/notes`, `DELETE …/notes/{cid}` |
 | Notifications | `PUT {hub}/api/frontend/v2/notifications/{id}/read\|unread\|star\|unstar`, `PUT …/notifications/mark_as_read {"ids":"all"}` |
 

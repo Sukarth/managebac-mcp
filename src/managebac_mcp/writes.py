@@ -34,7 +34,25 @@ REFLECTION_KINDS = {
     "website": "WebsiteEvidence",
     "video": "YoutubeEvidence",
     "file": "FileEvidence",
+    "photos": "AlbumEvidence",
 }
+MAX_PHOTOS = 20
+MAX_PHOTO_TOTAL = 500_000_000
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif"}
+_URL = re.compile(r"(?<![\"'=])\bhttps?://[^\s<>\"']+[^\s<>\"'.,;:!?)]")
+
+
+def _local_file(path: str, *, image: bool = False) -> tuple[str, bytes, str]:
+    """Read a local file for upload, enforcing ManageBac's size and type limits."""
+    p = Path(path).expanduser()
+    if not p.is_file():
+        raise ValueError(f"File not found: {p}")
+    if p.stat().st_size > MAX_UPLOAD:
+        raise ValueError(f"{p.name} is larger than ManageBac's 100 MB limit")
+    ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+    if image and ctype not in IMAGE_TYPES:
+        raise ValueError(f"{p.name}: only JPEG, PNG and GIF photos are allowed")
+    return p.name, p.read_bytes(), ctype
 
 
 @dataclass
@@ -58,7 +76,12 @@ def to_html(text: str) -> str:
     if re.match(r"^<(p|div|ul|ol|h\d|blockquote|table)\b", text, re.I):
         return text
     paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
-    return "".join(f"<p>{html.escape(p.strip()).replace(chr(10), '<br>')}</p>" for p in paras) or ""
+
+    def para(p: str) -> str:
+        escaped = html.escape(p.strip(), quote=False).replace("\n", "<br>")
+        return _URL.sub(lambda m: f'<a href="{m.group(0)}" target="_blank" rel="noopener">{m.group(0)}</a>', escaped)
+
+    return "".join(f"<p>{para(p)}</p>" for p in paras)
 
 
 def long_date(d: date) -> str:
@@ -411,6 +434,7 @@ class Writer:
         url: str | None = None,
         file_path: str | None = None,
         learning_outcomes: list[str] | None = None,
+        photos: list[dict[str, Any]] | None = None,
     ) -> Plan:
         xid = str(experience_id)
         if kind not in REFLECTION_KINDS:
@@ -431,18 +455,28 @@ class Writer:
                 raise ValueError("url (http/https) is required for website and video evidence")
             fields.append(("evidence[url]", url))
             shown["url"] = url
-        else:
+        elif kind == "file":
             if not file_path:
                 raise ValueError("file_path is required for file evidence")
-            p = Path(file_path).expanduser()
-            if not p.is_file():
-                raise ValueError(f"File not found: {p}")
-            size = p.stat().st_size
-            if size > MAX_UPLOAD:
-                raise ValueError("File is larger than ManageBac's 100 MB limit")
-            ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
-            files = [("evidence[asset_attributes][file]", (p.name, p.read_bytes(), ctype))]
-            shown["file"] = {"name": p.name, "bytes": size}
+            name, data, ctype = _local_file(file_path)
+            files = [("evidence[asset_attributes][file]", (name, data, ctype))]
+            shown["file"] = {"name": name, "bytes": len(data)}
+        else:
+            if not photos:
+                raise ValueError("photos (a list of {path, caption}) is required for photo evidence")
+            if len(photos) > MAX_PHOTOS:
+                raise ValueError(f"At most {MAX_PHOTOS} photos per entry")
+            files, listed, total = [], [], 0
+            for i, photo in enumerate(photos):
+                name, data, ctype = _local_file(photo["path"], image=True)
+                total += len(data)
+                if total > MAX_PHOTO_TOTAL:
+                    raise ValueError("Photos together are larger than ManageBac's 500 MB limit")
+                files.append((f"evidence[photos_attributes][{i}][file]", (name, data, ctype)))
+                caption = (photo.get("caption") or "").strip()
+                fields.append((f"evidence[photos_attributes][{i}][caption]", caption))
+                listed.append({"name": name, "bytes": len(data), "caption": caption or None})
+            shown["photos"] = listed
         if learning_outcomes:
             options = forms.checkbox_options(form, "evidence[learning_outcome_ids][]")
             if not options:

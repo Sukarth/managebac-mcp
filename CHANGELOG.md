@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [0.2.0] - 2026-12-01
 
 ### Added
-- Opt-in write tools, enabled with `--allow-writes` or `MANAGEBAC_ALLOW_WRITES=1`: notification read/star state, mark all as read, personal calendar events (create, update, delete), CAS experiences, reflections (journal, website, video, file) and comments.
+- Opt-in write tools, enabled with `--allow-writes` or `MANAGEBAC_ALLOW_WRITES=1`: notification read/star state, mark all as read, personal calendar events (create, update, delete), CAS experiences, reflections (journal, website, video, file upload, photo album with captions) and comments. Links in plain-text journal entries become clickable.
 - Two-step confirmation for every write: a preview with a one-time code bound to the exact arguments, plus an approval prompt on clients that support MCP form elicitation.
 - Write requests are sent once, never retried or redirected automatically, and report ManageBac's validation errors.
 

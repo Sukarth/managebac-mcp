@@ -39,6 +39,11 @@ Outcomes = Annotated[
 ]
 
 
+class Photo(BaseModel):
+    path: str = Field(description="Local JPEG, PNG or GIF file")
+    caption: str | None = None
+
+
 class Approve(BaseModel):
     approve: bool = Field(description="Allow this change on ManageBac?")
 
@@ -342,20 +347,34 @@ def register_write_tools(mcp: MCPServer, run: Callable[[Callable[[Any], Awaitabl
     async def add_cas_reflection(
         ctx: Context,
         experience_id: ExperienceId,
-        kind: Literal["journal", "website", "video", "file"] = "journal",
-        text: Annotated[str | None, Field(description="Reflection text for kind=journal (plain text or HTML)")] = None,
-        url: Annotated[str | None, Field(description="Link for kind=website or kind=video")] = None,
-        file_path: Annotated[str | None, Field(description="Local file to upload for kind=file (max 100 MB)")] = None,
+        kind: Literal["journal", "website", "video", "file", "photos"] = "journal",
+        text: Annotated[
+            str | None,
+            Field(description="Reflection text for kind=journal (plain text with links auto-linked, or HTML)"),
+        ] = None,
+        url: Annotated[
+            str | None, Field(description="Link for kind=website, or a YouTube/Vimeo/Dailymotion link for kind=video")
+        ] = None,
+        file_path: Annotated[
+            str | None, Field(description="Local file of any type to upload for kind=file (max 100 MB)")
+        ] = None,
+        photos: Annotated[
+            list[Photo] | None,
+            Field(description="For kind=photos: up to 20 local JPEG/PNG/GIF files, each with an optional caption"),
+        ] = None,
         learning_outcomes: Outcomes = None,
         confirmation_code: Code = None,
     ) -> dict:
-        """Add a reflection or evidence entry to a CAS experience. Preview, then confirm."""
+        """Add a reflection or evidence entry to a CAS experience: journal text, website link, video link,
+        an uploaded file, or a photo album. Preview, then confirm."""
+        photo_list = [p.model_dump() for p in photos] if photos else None
         args = dict(
             experience_id=experience_id,
             kind=kind,
             text=text,
             url=url,
             file_path=file_path,
+            photos=photo_list,
             learning_outcomes=learning_outcomes,
         )
         return await flow(
@@ -363,7 +382,9 @@ def register_write_tools(mcp: MCPServer, run: Callable[[Callable[[Any], Awaitabl
             "add_cas_reflection",
             args,
             confirmation_code,
-            lambda w: w.plan_add_reflection(experience_id, kind, text, url, file_path, learning_outcomes),
+            lambda w: w.plan_add_reflection(
+                experience_id, kind, text, url, file_path, learning_outcomes, photos=photo_list
+            ),
         )
 
     @mcp.tool(annotations=UPDATE)
