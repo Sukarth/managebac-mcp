@@ -19,6 +19,10 @@ Write tools are off unless you start the server with `--allow-writes` (or `MANAG
 - `download_file` only writes inside Downloads, Documents, Desktop or `MANAGEBAC_DOWNLOAD_DIR`.
 - Submitting work to a task dropbox is not implemented.
 
+## Terms of service
+
+This project accesses ManageBac through its web interface, which is not a public API. ManageBac's terms may prohibit automated access, and your account or your school's account could be restricted as a result. You are responsible for reading ManageBac's terms and your school's policy before using it.
+
 ## What the AI client sees
 
 Tool results contain your ManageBac data (tasks, files, grades, messages). That data goes to whichever AI client and model provider you use. Choose a client you trust with school data.

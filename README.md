@@ -137,7 +137,10 @@ Technical details, architecture and how to contribute: [DEVELOPMENT.md](DEVELOPM
 
 ## Disclaimer
 
-This is an independent open-source project. It is not affiliated with, endorsed by, or supported by ManageBac or Faria Education Group. Use it with your own account and in line with your school's policies.
+This is an independent open-source project. It is not affiliated with, endorsed by, or supported by ManageBac or Faria Education Group.
+
+> [!WARNING]
+> ManageBac has no public student API, so this tool signs in and requests pages the way a browser does. ManageBac's terms of service may restrict automated access, and accounts that break them can be suspended. Use it only with your own account, check your school's policy and ManageBac's current terms first, and use it at your own risk. Requests are kept light (a few at a time, no background polling), and the write tools are off by default.
 
 ## License
 

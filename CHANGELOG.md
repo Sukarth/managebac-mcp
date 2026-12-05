@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Security
 - `SECURITY.md` documents how write tools are approved and what to check in previews.
+- README and `SECURITY.md` warn that ManageBac's terms may restrict automated access.
 
 ## [0.1.0] - 2026-11-28
 
