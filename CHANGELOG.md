@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The release workflow checks that the tag is on `main` and matches the package version, and runs lint before publishing.
 
 ### Security
+- Requires Python 3.11.5 or newer, so that the patched `soupsieve` 4.x is always used.
 - `SECURITY.md` documents how write tools are approved and what to check in previews.
 - README and `SECURITY.md` warn that ManageBac's terms may restrict automated access.
 
