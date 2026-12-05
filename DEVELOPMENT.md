@@ -102,5 +102,6 @@ Each write is a `writes.Writer.plan_*` method that only reads: it loads the real
 ## Releasing
 
 1. Update `CHANGELOG.md` and bump `version` in `pyproject.toml` and `src/managebac_mcp/__init__.py`.
-2. Commit, tag `vX.Y.Z`, push the tag.
-3. The `release` workflow builds and publishes to PyPI (trusted publishing) and creates a GitHub release.
+2. Commit to `main`, then tag `vX.Y.Z` and push the tag. Only the repository owner can create `v*` tags.
+3. The `release` workflow checks that the tag is on `main` and matches the version, runs lint and tests, and builds the package.
+4. The publish job waits for the owner's approval on the `pypi` environment, then uploads to PyPI (trusted publishing) and creates the GitHub release.
