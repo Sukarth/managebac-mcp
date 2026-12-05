@@ -135,6 +135,10 @@ Technical details, architecture and how to contribute: [DEVELOPMENT.md](DEVELOPM
 - Built and tested with **student** accounts in the IB Diploma Programme. Other programmes mostly work. Parent and teacher accounts aren't supported yet.
 - If ManageBac redesigns a page, a tool may return less detail until the parser is updated. Please [open an issue](https://github.com/Sukarth/managebac-mcp/issues).
 
+## Support
+
+If this saved you time, please consider supporting me with a [GitHub sponsorship](https://github.com/sponsors/Sukarth) (other options are behind the repo's Sponsor button). Thank you! Starring the repo or sharing it with others is also appreciated.
+
 ## Disclaimer
 
 This is an independent open-source project. It is not affiliated with, endorsed by, or supported by ManageBac or Faria Education Group.
